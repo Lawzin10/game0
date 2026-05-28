@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameDev Studio - Jogos Interativos</title>
+    <style>
+        /* ============================================
+           RESET & VARIÁVEIS GLOBAIS — TEMA ROSA/ROXO
+           ============================================ */
+        :root {
+            --primary: #d946ef;
+            --primary-dark: #a21caf;
+            --primary-light: #e879f9;
+            --primary-ultralight: #f5d0fe;
+            --secondary: #f472b6;
+            --secondary-dark: #db2777;
+            --secondary-light: #f9a8d4;
+            --accent: #fb7185;
+            --accent-light: #fda4af;
+            --success: #34d399;
+            --danger: #f43f5e;
+            --warning: #fb923c;
+            --dark: #1a0a1e;
+            --dark-card: #2a1032;
+            --dark-surface: #3b1548;
+            --dark-border: #5c2d6e;
+            --text-primary: #fdf2f8;
+            --text-secondary: #e4b8d8;
+            --text-muted: #a06b94;
+            --glow-pink: rgba(244, 114, 182, 0.4);
+            --glow-purple: rgba(217, 70, 239, 0.4);
+            --glow-rose: rgba(251, 113, 133, 0.4);
+            --gradient-main: linear-gradient(135deg, #d946ef, #f472b6);
+            --gradient-card: linear-gradient(145deg, #2a1032, #4a1560);
+            --gradient-hero: linear-gradient(180deg, #1a0a1e 0%, #2d0e3a 50%, #1a0a1e 100%);
+            --gradient-accent: linear-gradient(135deg, #fb7185, #d946ef);
+            --gradient-cyan-alt: linear-gradient(135deg, #a855f7, #ec4899);
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-lg: 24px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 30px var(--glow-purple);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--dark);
+        }
+
+        html::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        html::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        html::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           ANIMAÇÕES KEYFRAMES
+           ============================================ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(1deg); }
+            50% { transform: translateY(-20px) rotate(0deg); }
+            75% { transform: translateY(-10px) rotate(-1deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px var(--glow-purple), 0 0 40px rgba(217, 70, 239, 0.1); }
+            50% { box-shadow: 0 0 40px var(--glow-purple), 0 0 80px rgba(217, 70, 239, 0.2); }
+        }
+
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes rotate-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes particle-float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* ============================================
+           PARTÍCULAS DE FUNDO
+           ============================================ */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: particle-float linear infinite;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; background: var(--primary-light); }
+        .particle:nth-child(2) { left: 20%; animation-duration: 15s; animation-delay: 2s; background: var(--secondary); }
+        .particle:nth-child(3) { left: 35%; animation-duration: 10s; animation-delay: 4s; background: var(--accent); }
+        .particle:nth-child(4) { left: 50%; animation-duration: 18s; animation-delay: 1s; background: var(--primary); }
+        .particle:nth-child(5) { left: 65%; animation-duration: 14s; animation-delay: 3s; background: var(--secondary-light); }
+        .particle:nth-child(6) { left: 75%; animation-duration: 11s; animation-delay: 5s; background: var(--accent-light); }
+        .particle:nth-child(7) { left: 85%; animation-duration: 16s; animation-delay: 0.5s; background: var(--primary-ultralight); }
+        .particle:nth-child(8) { left: 92%; animation-duration: 13s; animation-delay: 2.5s; background: var(--success); }
+
+        /* ============================================
+           NAVBAR
+           ============================================ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0.8rem 2rem;
+            background: rgba(26, 10, 30, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.5rem 2rem;
+            background: rgba(26, 10, 30, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .nav-logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--gradient-main);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 0 20px var(--glow-purple);
+            transition: var(--transition);
+        }
+
+        .nav-logo:hover .nav-logo-icon {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .nav-logo-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--gradient-main);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 70%;
+        }
+
+        .nav-cta {
+            background: var(--gradient-main) !important;
+            color: white !important;
+            padding: 0.6rem 1.5rem !important;
+            border-radius: 50px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 0 20px var(--glow-pink);
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--glow-pink) !important;
+        }
+
+        .nav-cta::after {
+            display: none !important;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 28px;
+            height: 3px;
+            background: var(--text-primary);
+            border-radius: 3px;
+            transition: var(--transition);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -6px);
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 2rem 80px;
+            position: relative;
+            background: var(--gradient-hero);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(217, 70, 239, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(244, 114, 182, 0.08) 0%, transparent 50%);
+            animation: rotate-slow 60s linear infinite;
+        }
+
+        .hero-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(217, 70, 239, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(217, 70, 239, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            animation: slide-up 1s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(217, 70, 239, 0.15);
+            border: 1px solid rgba(217, 70, 239, 0.3);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--primary-light);
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary), var(--accent));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 4s ease infinite;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+            font-family: var(--font-main);
+        }
+
+        .btn-primary {
+            background: var(--gradient-main);
+            color: white;
+            box-shadow: 0 4px 25px var(--glow-purple);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px var(--glow-purple);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--dark-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(217, 70, 239, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ============================================
+           SEÇÕES GERAIS
+           ============================================ */
+        section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: slide-up 0.8s ease-out;
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(244, 114, 182, 0.1);
+            border: 1px solid rgba(244, 114, 182, 0.2);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           SEÇÃO DE JOGOS
+           ============================================ */
+        .games-section {
+            padding: 100px 2rem;
+            background: linear-gradient(180deg, var(--dark) 0%, #1e0a28 100%);
+        }
+
+        .games-filter {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 24px;
+            border: 1px solid var(--dark-border);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+            font-family: var(--font-main);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 20px var(--glow-purple);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .game-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            animation: slide-up 0.6s ease-out both;
+        }
+
+        .game-card:nth-child(1) { animation-delay: 0.1s; }
+        .game-card:nth-child(2) { animation-delay: 0.2s; }
+        .game-card:nth-child(3) { animation-delay: 0.3s; }
+        .game-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 30px var(--glow-purple);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-main);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+        }
+
+        .game-card-image {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .game-card-image.rock {
+            background: linear-gradient(135deg, #4a1942, #6b2160);
+        }
+
+        .game-card-image.hangman {
+            background: linear-gradient(135deg, #3b1048, #5b1a70);
+        }
+
+        .game-card-image.flappy {
+            background: linear-gradient(135deg, #2d1045, #4a1560);
+        }
+
+        .game-card-image.runner {
+            background: linear-gradient(135deg, #5b1a4a, #7a1a3a);
+        }
+
+        .game-card-image .game-emoji {
+            font-size: 5rem;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        .game-difficulty {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .diff-beginner {
+            background: rgba(52, 211, 153, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .diff-intermediate {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .diff-advanced {
+            background: rgba(244, 63, 94, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .game-card-content {
+            padding: 1.5rem;
+        }
+
+        .game-card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-card-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .game-card-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .game-card-footer {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn-play {
+            flex: 1;
+            padding: 12px;
+            background: var(--gradient-main);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            font-family: var(--font-main);
+        }
+
+        .btn-play:hover {
+            box-shadow: 0 0 25px var(--glow-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            padding: 12px 16px;
+            background: rgba(217, 70, 239, 0.1);
+            color: var(--primary-light);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .btn-info:hover {
+            border-color: var(--primary);
+            background: rgba(217, 70, 239, 0.2);
+        }
+
+        /* ============================================
+           MODAL DO JOGO
+           ============================================ */
+        .game-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .game-modal-overlay.active {
+            display: flex;
+            animation: slide-up 0.3s ease-out;
+        }
+
+        .game-modal {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 900px;
+            max-height: 95vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+            animation: bounce-in 0.5s ease-out;
+        }
+
+        .game-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--dark-border);
+            background: rgba(217, 70, 239, 0.05);
+        }
+
+        .game-modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-close-modal {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--dark-border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-close-modal:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .game-modal-body {
+            padding: 1.5rem;
+        }
+
+        .game-canvas-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .game-canvas-container canvas {
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--dark-border);
+            max-width: 100%;
+            background: #0a0a1a;
+        }
+
+        .game-ui {
+            text-align: center;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .game-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-family: var(--font-main);
+        }
+
+        .game-btn-primary {
+            background: var(--gradient-main);
+            color: white;
+        }
+
+        .game-btn-primary:hover {
+            box-shadow: 0 0 20px var(--glow-purple);
+            transform: translateY(-2px);
+        }
+
+        .game-btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .game-btn-danger:hover {
+            box-shadow: 0 0 20px var(--glow-rose);
+            transform: translateY(-2px);
+        }
+
+        .game-score {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 1rem 0;
+        }
+
+        .game-message {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin: 0.5rem 0;
+            min-height: 1.5em;
+        }
+
+        /* ============================================
+           JOGO PEDRA PAPEL TESOURA
+           ============================================ */
+        .rps-container {
+            text-align: center;
+        }
+
+        .rps-choices {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .rps-choice {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid var(--dark-border);
+            background: var(--dark-surface);
+            font-size: 3rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rps-choice:hover {
+            border-color: var(--primary);
+            transform: scale(1.15);
+            box-shadow: 0 0 30px var(--glow-purple);
+        }
+
+        .rps-choice.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--glow-rose);
+            transform: scale(1.1);
+        }
+
+        .rps-result {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            align-items: center;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .rps-player-choice, .rps-cpu-choice {
+            text-align: center;
+        }
+
+        .rps-player-choice .emoji, .rps-cpu-choice .emoji {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .rps-player-choice .label, .rps-cpu-choice .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .rps-vs {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--danger);
+            text-shadow: 0 0 20px var(--glow-rose);
+        }
+
+        .rps-scores {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .rps-score-item {
+            text-align: center;
+            padding: 0.8rem 1.5rem;
+            background: var(--dark-surface);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--dark-border);
+        }
+
+        .rps-score-item .score-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .rps-score-item .score-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           JOGO DA FORCA
+           ============================================ */
+        .hangman-container {
+            text-align: center;
+        }
+
+        .hangman-display {
+            margin: 1rem auto;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .hangman-word {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 0.5rem;
+            margin: 1.5rem 0;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+        }
+
+        .hangman-word span {
+            display: inline-block;
+            margin: 0 4px;
+        }
+
+        .hangman-keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            max-width: 500px;
+            margin: 1rem auto;
+        }
+
+        .hangman-key {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--dark-border);
+            background: var(--dark-surface);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: var(--font-main);
+        }
+
+        .hangman-key:hover:not(:disabled) {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .hangman-key:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .hangman-key.correct {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .hangman-key.wrong {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .hangman-hint {
+            color: var(--text-muted);
+            font-style: italic;
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           SEÇÃO SOBRE
+           ============================================ */
+        .about-section {
+            padding: 100px 2rem;
+            background: linear-gradient(180deg, #1e0a28 0%, var(--dark) 100%);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(217, 70, 239, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .about-card-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1.5rem;
+            background: rgba(217, 70, 239, 0.1);
+            border: 1px solid rgba(217, 70, 239, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: var(--transition);
+        }
+
+        .about-card:hover .about-card-icon {
+            transform: rotate(10deg) scale(1.1);
+            box-shadow: 0 0 25px var(--glow-purple);
+        }
+
+        .about-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+
+        .about-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* ============================================
+           SEÇÃO TECNOLOGIAS
+           ============================================ */
+        .tech-section {
+            padding: 80px 2rem;
+            background: var(--dark);
+        }
+
+        .tech-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .tech-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1.5rem 2rem;
+            background: var(--gradient-card);
+            border: 1px solid var(--dark-border);
+            border-radius: var(--radius);
+            transition: var(--transition);
+            min-width: 130px;
+        }
+
+        .tech-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .tech-item span:first-child {
+            font-size: 2.5rem;
+        }
+
+        .tech-item span:last-child {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ============================================
+           RODAPÉ
+           ============================================ */
+        .footer {
+            background: linear-gradient(180deg, var(--dark) 0%, #0f0514 100%);
+            border-top: 1px solid var(--dark-border);
+            padding: 3rem 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-main);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .footer-brand-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .footer-col h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.6rem;
+        }
+
+        .footer-col ul li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary-light);
+            padding-left: 5px;
+        }
+
+        .footer-info {
+            background: rgba(217, 70, 239, 0.08);
+            border: 1px solid rgba(217, 70, 239, 0.15);
+            border-radius: var(--radius);
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .footer-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .footer-info strong {
+            color: var(--primary-light);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--dark-border);
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-bottom p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-bottom-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .footer-bottom-links a:hover {
+            color: var(--primary-light);
+        }
+
+        /* ============================================
+           BACK TO TOP
+           ============================================ */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-main);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px var(--glow-purple);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px var(--glow-purple);
+        }
+
+        /* ============================================
+           RESPONSIVIDADE
+           ============================================ */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.8rem 1rem;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: rgba(26, 10, 30, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                padding: 2rem;
+                gap: 1.5rem;
+                transition: var(--transition);
+                border-left: 1px solid var(--dark-border);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hero {
+                padding: 100px 1.5rem 60px;
+            }
+
+            .hero-stats {
+                gap: 1.5rem;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .rps-choices {
+                gap: 1rem;
+            }
+
+            .rps-choice {
+                width: 90px;
+                height: 90px;
+                font-size: 2.2rem;
+            }
+
+            .hangman-word {
+                font-size: 1.8rem;
+                letter-spacing: 0.3rem;
+            }
+
+            .hangman-key {
+                width: 34px;
+                height: 34px;
+                font-size: 0.8rem;
+            }
+
+            .game-modal {
+                max-height: 98vh;
+                border-radius: var(--radius);
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+                letter-spacing: -1px;
+            }
+
+            .hero p {
+                font-size: 0.95rem;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 0.9rem;
+            }
+
+            .game-card-image {
+                height: 160px;
+            }
+
+            .rps-result {
+                gap: 1.5rem;
+            }
+
+            .rps-scores {
+                gap: 1rem;
+            }
+        }
+
+        /* ============================================
+           LOADING SCREEN
+           ============================================ */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--dark-border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: rotate-slow 1s linear infinite;
+            margin-bottom: 1.5rem;
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           UTILITÁRIOS
+           ============================================ */
+        .text-gradient {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-purple { text-shadow: 0 0 20px var(--glow-purple); }
+        .glow-pink { text-shadow: 0 0 20px var(--glow-pink); }
+        .glow-rose { text-shadow: 0 0 20px var(--glow-rose); }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <p class="loading-text">Carregando jogos...</p>
+    </div>
+
+    <!-- PARTÍCULAS DE FUNDO -->
+    <div class="particles-container">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="nav-logo">
+            <div class="nav-logo-icon">🎮</div>
+            <span class="nav-logo-text">GameDev Studio</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Início</a></li>
+            <li><a href="#games">Jogos</a></li>
+            <li><a href="#about">Sobre</a></li>
+            <li><a href="#tech">Tech</a></li>
+            <li><a href="#games" class="nav-cta">🕹️ Jogar Agora</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                Plataforma Interativa de Jogos
+            </div>
+            <h1>
+                Desenvolvimento de<br>
+                <span class="gradient-text">Jogos Interativos</span>
+            </h1>
+            <p>
+                Explore 4 jogos criados com JavaScript puro. Do clássico Pedra, Papel ou Tesoura
+                ao desafiador Infinite Runner. Divirta-se e aprenda!
+            </p>
+            <div class="hero-buttons">
+                <a href="#games" class="btn btn-primary">🕹️ Explorar Jogos</a>
+                <a href="#about" class="btn btn-secondary">📖 Saiba Mais</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-number">4</div>
+                    <div class="hero-stat-label">Jogos Disponíveis</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number">3</div>
+                    <div class="hero-stat-label">Níveis de Dificuldade</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number">100%</div>
+                    <div class="hero-stat-label">JavaScript Puro</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number">∞</div>
+                    <div class="hero-stat-label">Diversão</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO DE JOGOS -->
+    <section class="games-section" id="games">
+        <div class="section-header">
+            <span class="section-tag">🎮 Nossos Jogos</span>
+            <h2 class="section-title">Escolha seu <span class="text-gradient">Desafio</span></h2>
+            <p class="section-subtitle">
+                Jogos para todos os níveis — do iniciante ao avançado. Clique e jogue diretamente no navegador!
+            </p>
+        </div>
+
+        <div class="games-filter">
+            <button class="filter-btn active" onclick="filterGames('all')">Todos</button>
+            <button class="filter-btn" onclick="filterGames('beginner')">🟢 Iniciante</button>
+            <button class="filter-btn" onclick="filterGames('intermediate')">🟡 Intermediário</button>
+            <button class="filter-btn" onclick="filterGames('advanced')">🔴 Avançado</button>
+        </div>
+
+        <div class="games-grid">
+            <!-- CARD 1: Pedra, Papel ou Tesoura -->
+            <div class="game-card" data-difficulty="beginner">
+                <div class="game-card-image rock">
+                    <span class="game-emoji">✊</span>
+                    <span class="game-difficulty diff-beginner">Iniciante</span>
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">✊ Pedra, Papel ou Tesoura</h3>
+                    <p class="game-card-desc">
+                        O clássico jogo de mão! Escolha sua arma e derrote o computador em rodadas emocionantes.
+                    </p>
+                    <div class="game-card-meta">
+                        <span class="meta-item">📊 Fácil</span>
+                        <span class="meta-item">⏱️ ~2 min</span>
+                        <span class="meta-item">🏆 Placar</span>
+                    </div>
+                    <div class="game-card-footer">
+                        <button class="btn-play" onclick="openGame('rps')">▶ Jogar</button>
+                        <button class="btn-info" onclick="openGame('rps')">ℹ️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Jogo da Forca -->
+            <div class="game-card" data-difficulty="intermediate">
+                <div class="game-card-image hangman">
+                    <span class="game-emoji">📝</span>
+                    <span class="game-difficulty diff-intermediate">Intermediário</span>
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">📝 Jogo da Forca</h3>
+                    <p class="game-card-desc">
+                        Descubra a palavra certa letra por letra antes que o boneco seja completo. Teste seu vocabulário!
+                    </p>
+                    <div class="game-card-meta">
+                        <span class="meta-item">📊 Médio</span>
+                        <span class="meta-item">⏱️ ~5 min</span>
+                        <span class="meta-item">💡 Dica</span>
+                    </div>
+                    <div class="game-card-footer">
+                        <button class="btn-play" onclick="openGame('hangman')">▶ Jogar</button>
+                        <button class="btn-info" onclick="openGame('hangman')">ℹ️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: Flappy Bird -->
+            <div class="game-card" data-difficulty="intermediate">
+                <div class="game-card-image flappy">
+                    <span class="game-emoji">🐦</span>
+                    <span class="game-difficulty diff-intermediate">Intermediário</span>
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">🐦 Flappy Bird</h3>
+                    <p class="game-card-desc">
+                        Toque para voar e desvie dos canos! Quantos pontos você consegue fazer neste clássico viciante?
+                    </p>
+                    <div class="game-card-meta">
+                        <span class="meta-item">📊 Médio</span>
+                        <span class="meta-item">⏱️ Contínuo</span>
+                        <span class="meta-item">🎯 Score</span>
+                    </div>
+                    <div class="game-card-footer">
+                        <button class="btn-play" onclick="openGame('flappy')">▶ Jogar</button>
+                        <button class="btn-info" onclick="openGame('flappy')">ℹ️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4: Infinite Runner -->
+            <div class="game-card" data-difficulty="advanced">
+                <div class="game-card-image runner">
+                    <span class="game-emoji">🏃</span>
+                    <span class="game-difficulty diff-advanced">Avançado</span>
+                </div>
+                <div class="game-card-content">
+                    <h3 class="game-card-title">🏃 Infinite Runner</h3>
+                    <p class="game-card-desc">
+                        Corra sem parar! Pule obstáculos e colete moedas neste endless runner cheio de adrenalina.
+                    </p>
+                    <div class="game-card-meta">
+                        <span class="meta-item">📊 Difícil</span>
+                        <span class="meta-item">⏱️ Contínuo</span>
+                        <span class="meta-item">🥇 High Score</span>
+                    </div>
+                    <div class="game-card-footer">
+                        <button class="btn-play" onclick="openGame('runner')">▶ Jogar</button>
+                        <button class="btn-info" onclick="openGame('runner')">ℹ️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO SOBRE -->
+    <section class="about-section" id="about">
+        <div class="section-header">
+            <span class="section-tag">📖 Sobre o Projeto</span>
+            <h2 class="section-title">Por que <span class="text-gradient">desenvolver jogos</span>?</h2>
+            <p class="section-subtitle">
+                Criar jogos é uma das melhores formas de aprender programação de forma prática e divertida.
+            </p>
+        </div>
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="about-card-icon">🧠</div>
+                <h3>Lógica de Programação</h3>
+                <p>Desenvolva raciocínio lógico resolvendo problemas reais de game design e mecânicas de jogo.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">⚡</div>
+                <h3>JavaScript Puro</h3>
+                <p>Todos os jogos foram feitos sem frameworks, usando apenas HTML5, CSS3 e JavaScript vanilla.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">📱</div>
+                <h3>100% Responsivo</h3>
+                <p>Os jogos funcionam em qualquer dispositivo — desktop, tablet ou smartphone.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">🎯</div>
+                <h3>3 Níveis de Dificuldade</h3>
+                <p>Jogos classificados em iniciante, intermediário e avançado para evolução gradual.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO TECNOLOGIAS -->
+    <section class="tech-section" id="tech">
+        <div class="section-header">
+            <span class="section-tag">🛠️ Tecnologias</span>
+            <h2 class="section-title">Feito com <span class="text-gradient">tecnologias web</span></h2>
+        </div>
+        <div class="tech-grid">
+            <div class="tech-item">
+                <span>📄</span>
+                <span>HTML5</span>
+            </div>
+            <div class="tech-item">
+                <span>🎨</span>
+                <span>CSS3</span>
+            </div>
+            <div class="tech-item">
+                <span>⚙️</span>
+                <span>JavaScript</span>
+            </div>
+            <div class="tech-item">
+                <span>🖼️</span>
+                <span>Canvas API</span>
+            </div>
+            <div class="tech-item">
+                <span>📱</span>
+                <span>Responsive</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-brand-name">🎮 GameDev Studio</div>
+                <p>
+                    Plataforma educacional de desenvolvimento de jogos interativos.
+                    Aprenda programação criando jogos divertidos!
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Navegação</h4>
+                <ul>
+                    <li><a href="#home">🏠 Início</a></li>
+                    <li><a href="#games">🎮 Jogos</a></li>
+                    <li><a href="#about">📖 Sobre</a></li>
+                    <li><a href="#tech">🛠️ Tecnologias</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Jogos</h4>
+                <ul>
+                    <li><a href="#games" onclick="setTimeout(()=>openGame('rps'),300)">✊ Pedra, Papel, Tesoura</a></li>
+                    <li><a href="#games" onclick="setTimeout(()=>openGame('hangman'),300)">📝 Jogo da Forca</a></li>
+                    <li><a href="#games" onclick="setTimeout(()=>openGame('flappy'),300)">🐦 Flappy Bird</a></li>
+                    <li><a href="#games" onclick="setTimeout(()=>openGame('runner'),300)">🏃 Infinite Runner</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            <p>
+                <strong>Curso Técnico em Desenvolvimento de Sistemas / Feito pelo aluno Iago Augusto Alves Leite</strong><br>
+                Matutino — <strong>SENAC-DF</strong> — Prof. <strong>Pedro Renato</strong>
+            </p>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 GameDev Studio. Todos os direitos reservados.</p>
+            <div class="footer-bottom-links">
+                <a href="#">Política de Privacidade</a>
+                <a href="#">Termos de Uso</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+    <!-- ============================================
+         MODAIS DOS JOGOS
+         ============================================ -->
+
+    <!-- MODAL: PEDRA, PAPEL OU TESOURA -->
+    <div class="game-modal-overlay" id="modal-rps">
+        <div class="game-modal">
+            <div class="game-modal-header">
+                <h3 class="game-modal-title">✊ Pedra, Papel ou Tesoura</h3>
+                <button class="btn-close-modal" onclick="closeGame('rps')">✕</button>
+            </div>
+            <div class="game-modal-body">
+                <div class="rps-container">
+                    <p class="game-message" id="rpsMessage">Escolha sua jogada!</p>
+
+                    <div class="rps-choices">
+                        <button class="rps-choice" onclick="playRPS('pedra')" id="rps-pedra">✊</button>
+                        <button class="rps-choice" onclick="playRPS('papel')" id="rps-papel">✋</button>
+                        <button class="rps-choice" onclick="playRPS('tesoura')" id="rps-tesoura">✌️</button>
+                    </div>
+
+                    <div class="rps-result" id="rpsResult" style="display:none;">
+                        <div class="rps-player-choice">
+                            <span class="label">Você</span>
+                            <span class="emoji" id="rpsPlayerEmoji"></span>
+                        </div>
+                        <span class="rps-vs">VS</span>
+                        <div class="rps-cpu-choice">
+                            <span class="label">Computador</span>
+                            <span class="emoji" id="rpsCpuEmoji"></span>
+                        </div>
+                    </div>
+
+                    <div class="rps-scores">
+                        <div class="rps-score-item">
+                            <div class="score-val text-gradient" id="rpsPlayerScore">0</div>
+                            <div class="score-label">Você</div>
+                        </div>
+                        <div class="rps-score-item">
+                            <div class="score-val text-gradient" id="rpsDrawScore">0</div>
+                            <div class="score-label">Empates</div>
+                        </div>
+                        <div class="rps-score-item">
+                            <div class="score-val text-gradient" id="rpsCpuScore">0</div>
+                            <div class="score-label">CPU</div>
+                        </div>
+                    </div>
+
+                    <div class="game-controls">
+                        <button class="game-btn game-btn-danger" onclick="resetRPS()">🔄 Resetar Placar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: JOGO DA FORCA -->
+    <div class="game-modal-overlay" id="modal-hangman">
+        <div class="game-modal">
+            <div class="game-modal-header">
+                <h3 class="game-modal-title">📝 Jogo da Forca</h3>
+                <button class="btn-close-modal" onclick="closeGame('hangman')">✕</button>
+            </div>
+            <div class="game-modal-body">
+                <div class="hangman-container">
+                    <p class="game-message" id="hangmanMessage">Descubra a palavra!</p>
+                    <p class="hangman-hint" id="hangmanHint"></p>
+
+                    <div class="hangman-word" id="hangmanWord"></div>
+
+                    <div class="hangman-display" id="hangmanDisplay"></div>
+
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin:0.5rem 0;">
+                        Erros: <span id="hangmanErrors" style="color:var(--danger); font-weight:700;">0</span> / <span id="hangmanMax">6</span>
+                    </p>
+
+                    <div class="hangman-keyboard" id="hangmanKeyboard"></div>
+
+                    <div class="game-controls">
+                        <button class="game-btn game-btn-primary" onclick="newHangmanGame()">🔄 Nova Palavra</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FLAPPY BIRD -->
+    <div class="game-modal-overlay" id="modal-flappy">
+        <div class="game-modal">
+            <div class="game-modal-header">
+                <h3 class="game-modal-title">🐦 Flappy Bird</h3>
+                <button class="btn-close-modal" onclick="closeGame('flappy')">✕</button>
+            </div>
+            <div class="game-modal-body">
+                <div class="game-ui">
+                    <p class="game-message" id="flappyMessage">Pressione ESPAÇO ou TOQUE para voar!</p>
+                    <div class="game-score" id="flappyScore">Pontos: 0</div>
+                </div>
+                <div class="game-canvas-container">
+                    <canvas id="flappyCanvas" width="400" height="500"></canvas>
+                </div>
+                <div class="game-controls">
+                    <button class="game-btn game-btn-primary" onclick="startFlappy()">▶ Iniciar</button>
+                    <button class="game-btn game-btn-danger" onclick="resetFlappy()">🔄 Resetar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INFINITE RUNNER -->
+    <div class="game-modal-overlay" id="modal-runner">
+        <div class="game-modal">
+            <div class="game-modal-header">
+                <h3 class="game-modal-title">🏃 Infinite Runner</h3>
+                <button class="btn-close-modal" onclick="closeGame('runner')">✕</button>
+            </div>
+            <div class="game-modal-body">
+                <div class="game-ui">
+                    <p class="game-message" id="runnerMessage">Pressione ESPAÇO ou TOQUE para pular!</p>
+                    <div class="game-score" id="runnerScore">Pontos: 0 | Recorde: 0</div>
+                </div>
+                <div class="game-canvas-container">
+                    <canvas id="runnerCanvas" width="600" height="300"></canvas>
+                </div>
+                <div class="game-controls">
+                    <button class="game-btn game-btn-primary" onclick="startRunner()">▶ Iniciar</button>
+                    <button class="game-btn game-btn-danger" onclick="resetRunner()">🔄 Resetar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT COMPLETO
+         ============================================ -->
+    <script>
+        // ============================================
+        // SISTEMA DE UI - LOADING, NAVBAR, FILTROS
+        // ============================================
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1500);
+        });
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('backToTop');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            if (window.scrollY > 500) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        function filterGames(difficulty) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.game-card').forEach(card => {
+                if (difficulty === 'all' || card.dataset.difficulty === difficulty) {
+                    card.style.display = 'block';
+                    card.style.animation = 'slide-up 0.5s ease-out both';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // ============================================
+        // SISTEMA DE MODAIS
+        // ============================================
+        function openGame(game) {
+            const modal = document.getElementById('modal-' + game);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            if (game === 'hangman' && !hangmanInitialized) newHangmanGame();
+            if (game === 'flappy') resetFlappy();
+            if (game === 'runner') resetRunner();
+        }
+
+        function closeGame(game) {
+            const modal = document.getElementById('modal-' + game);
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            if (game === 'flappy') { flappyRunning = false; if (flappyAnimId) cancelAnimationFrame(flappyAnimId); }
+            if (game === 'runner') { runnerRunning = false; if (runnerAnimId) cancelAnimationFrame(runnerAnimId); }
+        }
+
+        document.querySelectorAll('.game-modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeGame(overlay.id.replace('modal-', ''));
+                }
+            });
+        });
+
+        // ============================================
+        // JOGO 1: PEDRA, PAPEL OU TESOURA
+        // ============================================
+        let rpsScores = { player: 0, cpu: 0, draw: 0 };
+        const rpsEmojis = { pedra: '✊', papel: '✋', tesoura: '✌️' };
+
+        function playRPS(playerChoice) {
+            const choices = ['pedra', 'papel', 'tesoura'];
+            const cpuChoice = choices[Math.floor(Math.random() * 3)];
+            document.querySelectorAll('.rps-choice').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('rps-' + playerChoice).classList.add('selected');
+            document.getElementById('rpsResult').style.display = 'flex';
+            document.getElementById('rpsPlayerEmoji').textContent = rpsEmojis[playerChoice];
+            document.getElementById('rpsCpuEmoji').textContent = rpsEmojis[cpuChoice];
+
+            let result;
+            if (playerChoice === cpuChoice) {
+                rpsScores.draw++;
+                document.getElementById('rpsMessage').innerHTML = '😐 <strong>Empate!</strong> Ambos escolheram ' + playerChoice;
+                document.getElementById('rpsMessage').style.color = 'var(--accent)';
+            } else if (
+                (playerChoice === 'pedra' && cpuChoice === 'tesoura') ||
+                (playerChoice === 'papel' && cpuChoice === 'pedra') ||
+                (playerChoice === 'tesoura' && cpuChoice === 'papel')
+            ) {
+                rpsScores.player++;
+                document.getElementById('rpsMessage').innerHTML = '🎉 <strong>Você venceu!</strong> ' + playerChoice + ' vence ' + cpuChoice;
+                document.getElementById('rpsMessage').style.color = 'var(--success)';
+            } else {
+                rpsScores.cpu++;
+                document.getElementById('rpsMessage').innerHTML = '😞 <strong>Você perdeu!</strong> ' + cpuChoice + ' vence ' + playerChoice;
+                document.getElementById('rpsMessage').style.color = 'var(--danger)';
+            }
+            document.getElementById('rpsPlayerScore').textContent = rpsScores.player;
+            document.getElementById('rpsDrawScore').textContent = rpsScores.draw;
+            document.getElementById('rpsCpuScore').textContent = rpsScores.cpu;
+        }
+
+        function resetRPS() {
+            rpsScores = { player: 0, cpu: 0, draw: 0 };
+            document.getElementById('rpsPlayerScore').textContent = '0';
+            document.getElementById('rpsDrawScore').textContent = '0';
+            document.getElementById('rpsCpuScore').textContent = '0';
+            document.getElementById('rpsMessage').textContent = 'Escolha sua jogada!';
+            document.getElementById('rpsMessage').style.color = 'var(--text-secondary)';
+            document.getElementById('rpsResult').style.display = 'none';
+            document.querySelectorAll('.rps-choice').forEach(btn => btn.classList.remove('selected'));
+        }
+
+        // ============================================
+        // JOGO 2: JOGO DA FORCA
+        // ============================================
+        let hangmanInitialized = false;
+        let hangmanWord = '';
+        let hangmanGuessed = [];
+        let hangmanErrors = 0;
+        const hangmanMaxErrors = 6;
+
+        const hangmanWords = [
+            { word: 'JAVASCRIPT', hint: 'Linguagem de programação web' },
+            { word: 'COMPUTADOR', hint: 'Máquina eletrônica' },
+            { word: 'DESENVOLVIMENTO', hint: 'Ato de criar software' },
+            { word: 'ALGORITMO', hint: 'Sequência de instruções' },
+            { word: 'INTERNET', hint: 'Rede mundial de computadores' },
+            { word: 'PROGRAMACAO', hint: 'Ação de programar' },
+            { word: 'TECLADO', hint: 'Dispositivo de entrada' },
+            { word: 'MOUSE', hint: 'Dispositivo apontador' },
+            { word: 'MONITOR', hint: 'Dispositivo de saída' },
+            { word: 'SERVIDOR', hint: 'Computador que serve dados' },
+            { word: 'DATABASE', hint: 'Banco de dados em inglês' },
+            { word: 'FUNCAO', hint: 'Bloco de código reutilizável' },
+            { word: 'ARRAY', hint: 'Estrutura de dados indexada' },
+            { word: 'OBJETO', hint: 'Estrutura com propriedades' },
+            { word: 'BROWSER', hint: 'Navegador em inglês' },
+            { word: 'RESPONSIVO', hint: 'Adapta-se a diferentes telas' },
+            { word: 'FRAMEWORK', hint: 'Estrutura de desenvolvimento' },
+            { word: 'COMPILADOR', hint: 'Traduz código de alto nível' },
+            { word: 'RECURSAO', hint: 'Função que chama a si mesma' },
+            { word: 'VARIavel', hint: 'Espaço para armazenar dados' }
+        ];
+
+        const hangmanArt = [
+            '\n  +---+\n  |   |\n      |\n      |\n      |\n      |\n=========',
+            '\n  +---+\n  |   |\n  O   |\n      |\n      |\n      |\n=========',
+            '\n  +---+\n  |   |\n  O   |\n  |   |\n      |\n      |\n=========',
+            '\n  +---+\n  |   |\n  O   |\n /|   |\n      |\n      |\n=========',
+            '\n  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n      |\n=========',
+            '\n  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n      |\n=========',
+            '\n  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n      |\n========='
+        ];
+
+        function newHangmanGame() {
+            hangmanInitialized = true;
+            const wordObj = hangmanWords[Math.floor(Math.random() * hangmanWords.length)];
+            hangmanWord = wordObj.word;
+            hangmanGuessed = [];
+            hangmanErrors = 0;
+            document.getElementById('hangmanHint').textContent = '💡 Dica: ' + wordObj.hint;
+            document.getElementById('hangmanMessage').textContent = 'Descubra a palavra!';
+            document.getElementById('hangmanMessage').style.color = 'var(--text-secondary)';
+            document.getElementById('hangmanErrors').textContent = '0';
+            updateHangmanDisplay();
+            buildHangmanKeyboard();
+        }
+
+        function updateHangmanDisplay() {
+            let displayWord = '';
+            for (let ch of hangmanWord) {
+                displayWord += hangmanGuessed.includes(ch) ? ch + ' ' : '_ ';
+            }
+            document.getElementById('hangmanWord').textContent = displayWord;
+            document.getElementById('hangmanDisplay').textContent = hangmanArt[hangmanErrors];
+            document.getElementById('hangmanErrors').textContent = hangmanErrors;
+
+            let won = true;
+            for (let ch of hangmanWord) {
+                if (!hangmanGuessed.includes(ch)) { won = false; break; }
+            }
+            if (won) {
+                document.getElementById('hangmanMessage').innerHTML = '🎉 <strong>Parabéns!</strong> Você acertou a palavra!';
+                document.getElementById('hangmanMessage').style.color = 'var(--success)';
+                disableAllKeys();
+            }
+            if (hangmanErrors >= hangmanMaxErrors) {
+                document.getElementById('hangmanMessage').innerHTML = '💀 <strong>Game Over!</strong> A palavra era: <strong>' + hangmanWord + '</strong>';
+                document.getElementById('hangmanMessage').style.color = 'var(--danger)';
+                disableAllKeys();
+            }
+        }
+
+        function buildHangmanKeyboard() {
+            const keyboard = document.getElementById('hangmanKeyboard');
+            keyboard.innerHTML = '';
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            for (let letter of letters) {
+                const btn = document.createElement('button');
+                btn.className = 'hangman-key';
+                btn.textContent = letter;
+                btn.onclick = () => guessLetter(letter, btn);
+                keyboard.appendChild(btn);
+            }
+        }
+
+        function guessLetter(letter, btn) {
+            btn.disabled = true;
+            btn.classList.add(hangmanWord.includes(letter) ? 'correct' : 'wrong');
+            hangmanGuessed.push(letter);
+            if (!hangmanWord.includes(letter)) hangmanErrors++;
+            updateHangmanDisplay();
+        }
+
+        function disableAllKeys() {
+            document.querySelectorAll('.hangman-key').forEach(key => key.disabled = true);
+        }
+
+        // ============================================
+        // JOGO 3: FLAPPY BIRD
+        // ============================================
+        let flappyCanvas, flappyCtx;
+        let flappyRunning = false;
+        let flappyAnimId = null;
+        let flappyScore = 0;
+        let flappyBird = { x: 80, y: 250, w: 30, h: 30, velocity: 0, gravity: 0.4, jump: -7 };
+        let flappyPipes = [];
+        let flappyGameOver = false;
+        let flappyStarted = false;
+        const flappyPipeWidth = 50;
+        const flappyGap = 150;
+        const flappyPipeSpeed = 2.5;
+
+        function initFlappyCanvas() {
+            flappyCanvas = document.getElementById('flappyCanvas');
+            flappyCtx = flappyCanvas.getContext('2d');
+        }
+
+        function startFlappy() {
+            if (!flappyCtx) initFlappyCanvas();
+            if (flappyGameOver) resetFlappy();
+            flappyRunning = true;
+            flappyStarted = true;
+            document.getElementById('flappyMessage').textContent = 'Toque ou ESPAÇO para voar!';
+            flappyLoop();
+        }
+
+        function resetFlappy() {
+            if (!flappyCtx) initFlappyCanvas();
+            flappyRunning = false;
+            if (flappyAnimId) cancelAnimationFrame(flappyAnimId);
+            flappyBird = { x: 80, y: 250, w: 30, h: 30, velocity: 0, gravity: 0.4, jump: -7 };
+            flappyPipes = [];
+            flappyScore = 0;
+            flappyGameOver = false;
+            flappyStarted = false;
+            document.getElementById('flappyScore').textContent = 'Pontos: 0';
+            document.getElementById('flappyMessage').textContent = 'Pressione ESPAÇO ou TOQUE para voar!';
+            drawFlappyFrame();
+        }
+
+        function flappyLoop() {
+            if (!flappyRunning) return;
+            updateFlappy();
+            drawFlappyFrame();
+            if (!flappyGameOver) flappyAnimId = requestAnimationFrame(flappyLoop);
+        }
+
+        function updateFlappy() {
+            flappyBird.velocity += flappyBird.gravity;
+            flappyBird.y += flappyBird.velocity;
+            if (flappyBird.y + flappyBird.h > flappyCanvas.height - 20) {
+                flappyBird.y = flappyCanvas.height - 20 - flappyBird.h;
+                flappyGameOver = true;
+            }
+            if (flappyBird.y < 0) { flappyBird.y = 0; flappyBird.velocity = 0; }
+
+            if (flappyPipes.length === 0 || flappyPipes[flappyPipes.length - 1].x < flappyCanvas.width - 200) {
+                const minY = 60;
+                const maxY = flappyCanvas.height - flappyGap - 60;
+                const topHeight = Math.random() * (maxY - minY) + minY;
+                flappyPipes.push({ x: flappyCanvas.width, topHeight: topHeight, passed: false });
+            }
+
+            for (let i = flappyPipes.length - 1; i >= 0; i--) {
+                flappyPipes[i].x -= flappyPipeSpeed;
+                const pipe = flappyPipes[i];
+                if (
+                    flappyBird.x + flappyBird.w > pipe.x &&
+                    flappyBird.x < pipe.x + flappyPipeWidth
+                ) {
+                    if (
+                        flappyBird.y < pipe.topHeight ||
+                        flappyBird.y + flappyBird.h > pipe.topHeight + flappyGap
+                    ) {
+                        flappyGameOver = true;
+                    }
+                }
+                if (!pipe.passed && pipe.x + flappyPipeWidth < flappyBird.x) {
+                    pipe.passed = true;
+                    flappyScore++;
+                    document.getElementById('flappyScore').textContent = 'Pontos: ' + flappyScore;
+                }
+                if (pipe.x + flappyPipeWidth < -10) flappyPipes.splice(i, 1);
+            }
+
+            if (flappyGameOver) {
+                flappyRunning = false;
+                document.getElementById('flappyMessage').innerHTML = '💀 Game Over! Pontuação: <strong>' + flappyScore + '</strong>';
+            }
+        }
+
+        function drawFlappyFrame() {
+            const bgGrad = flappyCtx.createLinearGradient(0, 0, 0, flappyCanvas.height);
+            bgGrad.addColorStop(0, '#2d1045');
+            bgGrad.addColorStop(1, '#1a0a2e');
+            flappyCtx.fillStyle = bgGrad;
+            flappyCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
+
+            flappyCtx.fillStyle = 'rgba(255,255,255,0.3)';
+            for (let i = 0; i < 30; i++) {
+                const sx = (i * 137 + 50) % flappyCanvas.width;
+                const sy = (i * 97 + 30) % (flappyCanvas.height - 50);
+                flappyCtx.fillRect(sx, sy, 2, 2);
+            }
+
+            for (const pipe of flappyPipes) {
+                const topGrad = flappyCtx.createLinearGradient(pipe.x, 0, pipe.x + flappyPipeWidth, 0);
+                topGrad.addColorStop(0, '#7c3aed');
+                topGrad.addColorStop(0.5, '#a855f7');
+                topGrad.addColorStop(1, '#7c3aed');
+                flappyCtx.fillStyle = topGrad;
+                flappyCtx.fillRect(pipe.x, 0, flappyPipeWidth, pipe.topHeight);
+                flappyCtx.fillStyle = '#9333ea';
+                flappyCtx.fillRect(pipe.x - 5, pipe.topHeight - 20, flappyPipeWidth + 10, 20);
+
+                const bottomY = pipe.topHeight + flappyGap;
+                const bottomGrad = flappyCtx.createLinearGradient(pipe.x, 0, pipe.x + flappyPipeWidth, 0);
+                bottomGrad.addColorStop(0, '#7c3aed');
+                bottomGrad.addColorStop(0.5, '#a855f7');
+                bottomGrad.addColorStop(1, '#7c3aed');
+                flappyCtx.fillStyle = bottomGrad;
+                flappyCtx.fillRect(pipe.x, bottomY, flappyPipeWidth, flappyCanvas.height - bottomY);
+                flappyCtx.fillStyle = '#9333ea';
+                flappyCtx.fillRect(pipe.x - 5, bottomY, flappyPipeWidth + 10, 20);
+            }
+
+            flappyCtx.fillStyle = '#2d1045';
+            flappyCtx.fillRect(0, flappyCanvas.height - 20, flappyCanvas.width, 20);
+            flappyCtx.fillStyle = '#d946ef';
+            flappyCtx.fillRect(0, flappyCanvas.height - 22, flappyCanvas.width, 3);
+
+            const birdX = flappyBird.x;
+            const birdY = flappyBird.y;
+            const birdW = flappyBird.w;
+            const birdH = flappyBird.h;
+
+            flappyCtx.fillStyle = '#f472b6';
+            flappyCtx.beginPath();
+            flappyCtx.ellipse(birdX + birdW/2, birdY + birdH/2, birdW/2, birdH/2, 0, 0, Math.PI * 2);
+            flappyCtx.fill();
+            flappyCtx.fillStyle = 'white';
+            flappyCtx.beginPath();
+            flappyCtx.arc(birdX + birdW * 0.7, birdY + birdH * 0.35, 5, 0, Math.PI * 2);
+            flappyCtx.fill();
+            flappyCtx.fillStyle = '#1a1a2e';
+            flappyCtx.beginPath();
+            flappyCtx.arc(birdX + birdW * 0.75, birdY + birdH * 0.35, 2.5, 0, Math.PI * 2);
+            flappyCtx.fill();
+            flappyCtx.fillStyle = '#fb7185';
+            flappyCtx.beginPath();
+            flappyCtx.moveTo(birdX + birdW, birdY + birdH * 0.45);
+            flappyCtx.lineTo(birdX + birdW + 10, birdY + birdH * 0.5);
+            flappyCtx.lineTo(birdX + birdW, birdY + birdH * 0.6);
+            flappyCtx.closePath();
+            flappyCtx.fill();
+            flappyCtx.fillStyle = '#ec4899';
+            flappyCtx.beginPath();
+            flappyCtx.ellipse(birdX + birdW * 0.3, birdY + birdH * 0.6, 8, 5, -0.3, 0, Math.PI * 2);
+            flappyCtx.fill();
+
+            if (flappyGameOver) {
+                flappyCtx.fillStyle = 'rgba(0,0,0,0.6)';
+                flappyCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
+                flappyCtx.fillStyle = '#f43f5e';
+                flappyCtx.font = 'bold 36px Segoe UI';
+                flappyCtx.textAlign = 'center';
+                flappyCtx.fillText('GAME OVER', flappyCanvas.width / 2, flappyCanvas.height / 2 - 20);
+                flappyCtx.fillStyle = '#f472b6';
+                flappyCtx.font = 'bold 24px Segoe UI';
+                flappyCtx.fillText('Score: ' + flappyScore, flappyCanvas.width / 2, flappyCanvas.height / 2 + 20);
+            }
+
+            if (!flappyStarted && !flappyGameOver) {
+                flappyCtx.fillStyle = 'rgba(0,0,0,0.4)';
+                flappyCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
+                flappyCtx.fillStyle = '#e879f9';
+                flappyCtx.font = 'bold 28px Segoe UI';
+                flappyCtx.textAlign = 'center';
+                flappyCtx.fillText('🐦 FLAPPY BIRD', flappyCanvas.width / 2, flappyCanvas.height / 2 - 10);
+                flappyCtx.fillStyle = '#e4b8d8';
+                flappyCtx.font = '16px Segoe UI';
+                flappyCtx.fillText('Clique em Iniciar para jogar', flappyCanvas.width / 2, flappyCanvas.height / 2 + 25);
+            }
+        }
+
+        function flappyJump() {
+            if (flappyRunning && !flappyGameOver) flappyBird.velocity = flappyBird.jump;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (flappyRunning) flappyJump();
+                if (runnerRunning) runnerJump();
+            }
+        });
+
+        // ============================================
+        // JOGO 4: INFINITE RUNNER
+        // ============================================
+        let runnerCanvas, runnerCtx;
+        let runnerRunning = false;
+        let runnerAnimId = null;
+        let runnerScore = 0;
+        let runnerHighScore = 0;
+        let runnerGameOver = false;
+        let runnerStarted = false;
+        let runnerSpeed = 4;
+        let runnerFrame = 0;
+
+        let runnerPlayer = { x: 80, y: 0, w: 35, h: 45, velocityY: 0, jumping: false, grounded: false };
+
+        const runnerGroundY = 260;
+        let runnerObstacles = [];
+        let runnerCoins = [];
+
+        function initRunnerCanvas() {
+            runnerCanvas = document.getElementById('runnerCanvas');
+            runnerCtx = runnerCanvas.getContext('2d');
+        }
+
+        function startRunner() {
+            if (!runnerCtx) initRunnerCanvas();
+            if (runnerGameOver) resetRunner();
+            runnerRunning = true;
+            runnerStarted = true;
+            document.getElementById('runnerMessage').textContent = 'ESPAÇO ou TOQUE para pular!';
+            runnerLoop();
+        }
+
+        function resetRunner() {
+            if (!runnerCtx) initRunnerCanvas();
+            runnerRunning = false;
+            if (runnerAnimId) cancelAnimationFrame(runnerAnimId);
+            runnerPlayer = { x: 80, y: 0, w: 35, h: 45, velocityY: 0, jumping: false, grounded: false };
+            runnerObstacles = [];
+            runnerCoins = [];
+            runnerScore = 0;
+            runnerGameOver = false;
+            runnerStarted = false;
+            runnerSpeed = 4;
+            runnerFrame = 0;
+            document.getElementById('runnerScore').textContent = 'Pontos: 0 | Recorde: ' + runnerHighScore;
+            document.getElementById('runnerMessage').textContent = 'Pressione ESPAÇO ou TOQUE para pular!';
+            drawRunnerFrame();
+        }
+
+        function runnerLoop() {
+            if (!runnerRunning) return;
+            updateRunner();
+            drawRunnerFrame();
+            if (!runnerGameOver) { runnerFrame++; runnerAnimId = requestAnimationFrame(runnerLoop); }
+        }
+
+        function updateRunner() {
+            runnerPlayer.velocityY += 0.6;
+            runnerPlayer.y += runnerPlayer.velocityY;
+            if (runnerPlayer.y >= runnerGroundY - runnerPlayer.h) {
+                runnerPlayer.y = runnerGroundY - runnerPlayer.h;
+                runnerPlayer.velocityY = 0;
+                runnerPlayer.jumping = false;
+                runnerPlayer.grounded = true;
+            } else {
+                runnerPlayer.grounded = false;
+            }
+
+            if (runnerFrame % 500 === 0) runnerSpeed += 0.3;
+
+            if (runnerFrame % Math.max(60, 120 - Math.floor(runnerFrame / 100)) === 0) {
+                const types = ['cactus', 'rock', 'spike'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                let ow, oh;
+                if (type === 'cactus') { ow = 25; oh = 40; }
+                else if (type === 'rock') { ow = 35; oh = 25; }
+                else { ow = 30; oh = 20; }
+                runnerObstacles.push({ x: runnerCanvas.width, y: runnerGroundY - oh, w: ow, h: oh, type });
+            }
+
+            if (runnerFrame % 80 === 0) {
+                runnerCoins.push({ x: runnerCanvas.width, y: runnerGroundY - 60 - Math.random() * 80, r: 10, collected: false });
+            }
+
+            for (let i = runnerObstacles.length - 1; i >= 0; i--) {
+                runnerObstacles[i].x -= runnerSpeed;
+                const obs = runnerObstacles[i];
+                if (
+                    runnerPlayer.x + runnerPlayer.w - 5 > obs.x &&
+                    runnerPlayer.x + 5 < obs.x + obs.w &&
+                    runnerPlayer.y + runnerPlayer.h > obs.y + 5 &&
+                    runnerPlayer.y + 5 < obs.y + obs.h
+                ) {
+                    runnerGameOver = true;
+                }
+                if (runnerObstacles[i].x + obs.w < -10) {
+                    runnerObstacles.splice(i, 1);
+                    runnerScore++;
+                }
+            }
+
+            for (let i = runnerCoins.length - 1; i >= 0; i--) {
+                runnerCoins[i].x -= runnerSpeed;
+                const coin = runnerCoins[i];
+                const cx = runnerPlayer.x + runnerPlayer.w / 2;
+                const cy = runnerPlayer.y + runnerPlayer.h / 2;
+                const dist = Math.sqrt((cx - coin.x) ** 2 + (cy - coin.y) ** 2);
+                if (dist < coin.r + 20 && !coin.collected) { coin.collected = true; runnerScore += 5; }
+                if (runnerCoins[i].x + coin.r < -10) runnerCoins.splice(i, 1);
+            }
+
+            document.getElementById('runnerScore').textContent = 'Pontos: ' + runnerScore + ' | Recorde: ' + runnerHighScore;
+
+            if (runnerGameOver) {
+                runnerRunning = false;
+                if (runnerScore > runnerHighScore) runnerHighScore = runnerScore;
+                document.getElementById('runnerScore').textContent = 'Pontos: ' + runnerScore + ' | Recorde: ' + runnerHighScore;
+                document.getElementById('runnerMessage').innerHTML = '💀 Game Over! Pontuação: <strong>' + runnerScore + '</strong>';
+            }
+        }
+
+        function runnerJump() {
+            if (runnerRunning && !runnerGameOver && runnerPlayer.grounded) {
+                runnerPlayer.velocityY = -12;
+                runnerPlayer.jumping = true;
+                runnerPlayer.grounded = false;
+            }
+        }
+
+        function drawRunnerFrame() {
+            const bgGrad = runnerCtx.createLinearGradient(0, 0, 0, runnerCanvas.height);
+            bgGrad.addColorStop(0, '#2d1045');
+            bgGrad.addColorStop(0.6, '#4a1560');
+            bgGrad.addColorStop(1, '#1a0a2e');
+            runnerCtx.fillStyle = bgGrad;
+            runnerCtx.fillRect(0, 0, runnerCanvas.width, runnerCanvas.height);
+
+            runnerCtx.fillStyle = 'rgba(217, 70, 239, 0.1)';
+            for (let i = 0; i < 5; i++) {
+                const mx = ((i * 200 - runnerFrame * 0.3) % (runnerCanvas.width + 200)) - 100;
+                runnerCtx.beginPath();
+                runnerCtx.moveTo(mx, runnerGroundY);
+                runnerCtx.lineTo(mx + 80, runnerGroundY - 80 - i * 15);
+                runnerCtx.lineTo(mx + 160, runnerGroundY);
+                runnerCtx.closePath();
+                runnerCtx.fill();
+            }
+
+            runnerCtx.fillStyle = '#3b1548';
+            runnerCtx.fillRect(0, runnerGroundY, runnerCanvas.width, runnerCanvas.height - runnerGroundY);
+
+            runnerCtx.strokeStyle = '#d946ef';
+            runnerCtx.lineWidth = 2;
+            runnerCtx.beginPath();
+            runnerCtx.moveTo(0, runnerGroundY);
+            runnerCtx.lineTo(runnerCanvas.width, runnerGroundY);
+            runnerCtx.stroke();
+
+            runnerCtx.fillStyle = 'rgba(217, 70, 239, 0.2)';
+            for (let i = 0; i < 20; i++) {
+                const gx = ((i * 40 - runnerFrame * runnerSpeed * 0.5) % (runnerCanvas.width + 40)) - 20;
+                runnerCtx.fillRect(gx, runnerGroundY + 10, 20, 2);
+            }
+
+            for (const obs of runnerObstacles) {
+                if (obs.type === 'cactus') {
+                    runnerCtx.fillStyle = '#d946ef';
+                    runnerCtx.fillRect(obs.x, obs.y, obs.w, obs.h);
+                    runnerCtx.fillStyle = '#a21caf';
+                    runnerCtx.fillRect(obs.x + 5, obs.y, 3, obs.h);
+                    runnerCtx.fillRect(obs.x - 5, obs.y + 10, 8, 3);
+                    runnerCtx.fillRect(obs.x + obs.w - 3, obs.y + 20, 8, 3);
+                } else if (obs.type === 'rock') {
+                    runnerCtx.fillStyle = '#7c3aed';
+                    runnerCtx.beginPath();
+                    runnerCtx.moveTo(obs.x, obs.y + obs.h);
+                    runnerCtx.lineTo(obs.x + obs.w / 2, obs.y);
+                    runnerCtx.lineTo(obs.x + obs.w, obs.y + obs.h);
+                    runnerCtx.closePath();
+                    runnerCtx.fill();
+                    runnerCtx.fillStyle = '#6d28d9';
+                    runnerCtx.beginPath();
+                    runnerCtx.moveTo(obs.x + 5, obs.y + obs.h);
+                    runnerCtx.lineTo(obs.x + obs.w / 2, obs.y + 5);
+                    runnerCtx.lineTo(obs.x + obs.w / 2, obs.y + obs.h);
+                    runnerCtx.closePath();
+                    runnerCtx.fill();
+                } else {
+                    runnerCtx.fillStyle = '#fb7185';
+                    runnerCtx.beginPath();
+                    runnerCtx.moveTo(obs.x, obs.y + obs.h);
+                    runnerCtx.lineTo(obs.x + obs.w / 2, obs.y);
+                    runnerCtx.lineTo(obs.x + obs.w, obs.y + obs.h);
+                    runnerCtx.closePath();
+                    runnerCtx.fill();
+                }
+            }
+
+            for (const coin of runnerCoins) {
+                if (coin.collected) continue;
+                runnerCtx.fillStyle = '#fbbf24';
+                runnerCtx.beginPath();
+                runnerCtx.arc(coin.x, coin.y, coin.r, 0, Math.PI * 2);
+                runnerCtx.fill();
+                runnerCtx.fillStyle = '#fde68a';
+                runnerCtx.beginPath();
+                runnerCtx.arc(coin.x, coin.y, coin.r - 3, 0, Math.PI * 2);
+                runnerCtx.fill();
+                runnerCtx.fillStyle = '#f59e0b';
+                runnerCtx.font = 'bold 10px Segoe UI';
+                runnerCtx.textAlign = 'center';
+                runnerCtx.fillText('$', coin.x, coin.y + 4);
+            }
+
+            const px = runnerPlayer.x;
+            const py = runnerPlayer.y;
+            const pw = runnerPlayer.w;
+            const ph = runnerPlayer.h;
+
+            runnerCtx.fillStyle = 'rgba(217, 70, 239, 0.3)';
+            runnerCtx.beginPath();
+            runnerCtx.ellipse(px + pw / 2, runnerGroundY + 3, pw / 2, 4, 0, 0, Math.PI * 2);
+            runnerCtx.fill();
+
+            const bodyGrad = runnerCtx.createLinearGradient(px, py, px + pw, py + ph);
+            bodyGrad.addColorStop(0, '#e879f9');
+            bodyGrad.addColorStop(1, '#d946ef');
+            runnerCtx.fillStyle = bodyGrad;
+            runnerCtx.fillRect(px + 5, py + 10, pw - 10, ph - 15);
+
+            runnerCtx.fillStyle = '#f5d0fe';
+            runnerCtx.beginPath();
+            runnerCtx.arc(px + pw / 2, py + 8, 10, 0, Math.PI * 2);
+            runnerCtx.fill();
+            runnerCtx.fillStyle = 'white';
+            runnerCtx.beginPath();
+            runnerCtx.arc(px + pw / 2 + 4, py + 6, 3, 0, Math.PI * 2);
+            runnerCtx.fill();
+            runnerCtx.fillStyle = '#1a0a2e';
+            runnerCtx.beginPath();
+            runnerCtx.arc(px + pw / 2 + 5, py + 6, 1.5, 0, Math.PI * 2);
+            runnerCtx.fill();
+
+            const legOffset = runnerPlayer.grounded ? Math.sin(runnerFrame * 0.2) * 5 : 0;
+            runnerCtx.fillStyle = '#a21caf';
+            runnerCtx.fillRect(px + 8, py + ph - 8, 6, 8 + legOffset);
+            runnerCtx.fillRect(px + pw - 14, py + ph - 8, 6, 8 - legOffset);
+
+            if (runnerGameOver) {
+                runnerCtx.fillStyle = 'rgba(0,0,0,0.6)';
+                runnerCtx.fillRect(0, 0, runnerCanvas.width, runnerCanvas.height);
+                runnerCtx.fillStyle = '#f43f5e';
+                runnerCtx.font = 'bold 32px Segoe UI';
+                runnerCtx.textAlign = 'center';
+                runnerCtx.fillText('GAME OVER', runnerCanvas.width / 2, runnerCanvas.height / 2 - 15);
+                runnerCtx.fillStyle = '#f472b6';
+                runnerCtx.font = 'bold 20px Segoe UI';
+                runnerCtx.fillText('Score: ' + runnerScore, runnerCanvas.width / 2, runnerCanvas.height / 2 + 15);
+                if (runnerScore >= runnerHighScore && runnerScore > 0) {
+                    runnerCtx.fillStyle = '#34d399';
+                    runnerCtx.font = '16px Segoe UI';
+                    runnerCtx.fillText('🏆 Novo Recorde!', runnerCanvas.width / 2, runnerCanvas.height / 2 + 40);
+                }
+            }
+
+            if (!runnerStarted && !runnerGameOver) {
+                runnerCtx.fillStyle = 'rgba(0,0,0,0.4)';
+                runnerCtx.fillRect(0, 0, runnerCanvas.width, runnerCanvas.height);
+                runnerCtx.fillStyle = '#e879f9';
+                runnerCtx.font = 'bold 26px Segoe UI';
+                runnerCtx.textAlign = 'center';
+                runnerCtx.fillText('🏃 INFINITE RUNNER', runnerCanvas.width / 2, runnerCanvas.height / 2 - 10);
+                runnerCtx.fillStyle = '#e4b8d8';
+                runnerCtx.font = '14px Segoe UI';
+                runnerCtx.fillText('Clique em Iniciar para jogar', runnerCanvas.width / 2, runnerCanvas.height / 2 + 20);
+            }
+        }
+
+        document.getElementById('flappyCanvas').addEventListener('click', (e) => { e.preventDefault(); flappyJump(); });
+        document.getElementById('runnerCanvas').addEventListener('click', (e) => { e.preventDefault(); runnerJump(); });
+        document.getElementById('flappyCanvas').addEventListener('touchstart', (e) => { e.preventDefault(); flappyJump(); });
+        document.getElementById('runnerCanvas').addEventListener('touchstart', (e) => { e.preventDefault(); runnerJump(); });
+
+        // ============================================
+        // SCROLL ANIMATION OBSERVER
+        // ============================================
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'slide-up 0.6s ease-out both';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.game-card, .about-card, .tech-item').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+
+</body>
+</html>
